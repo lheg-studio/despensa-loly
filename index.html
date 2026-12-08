@@ -50,7 +50,7 @@ th{color:#66c6ff}
 <section id="login" class="card">
 <h1>DESPENSA LOLY</h1>
 <p style="text-align:center">Sistema de administración y caja</p>
-<form id="loginForm" onsubmit="event.preventDefault(); document.getElementById('mensaje').textContent='FORMULARIO OK: el controlador de inicio no se cargó.'; return false;">
+<form id="loginForm">
 <label>Correo electrónico</label>
 <input id="email" type="email" required>
 <label>Contraseña</label>
@@ -172,13 +172,13 @@ th{color:#66c6ff}
 <div id="ticket"></div>
 
 <script>
-const URL="https://iymydkyhwhndxxslmpmt.supabase.co";
+const SUPABASE_URL="https://iymydkyhwhndxxslmpmt.supabase.co";
 const KEY="sb_publishable_Ebrmgl_105huevLd7Mb6oQ_6ab_YR5X";
 if (!window.supabase) {
   alert("ERROR: No se pudo cargar Supabase. Revisá tu conexión.");
   throw new Error("Supabase no está disponible");
 }
-const db=supabase.createClient(URL,KEY);
+const db=supabase.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 const gs=n=>Number(n||0).toLocaleString("es-PY");
 let usuario=null,productos=[],categorias=[],carrito=[];
