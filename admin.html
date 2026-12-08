@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DESPENSA LOLY | Administración privada</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#281724;color:#fff0f7;font-family:Arial,sans-serif;transition:.25s}
+header{padding:20px;background:#49263b;border-bottom:1px solid #a84f7c;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;color:#ff8fc4;font-size:23px}
+button{border:0;border-radius:9px;padding:12px 16px;background:#d63384;color:white;font-weight:bold;cursor:pointer}
+button:hover{filter:brightness(1.15)}
+input,select{width:100%;padding:12px;margin:7px 0 13px;background:#351f2d;border:1px solid #a65d81;color:#fff0f7;border-radius:8px}
+label{font-size:13px;color:#a9c7e5}
+.card{background:#42283a;border:1px solid #854663;border-radius:14px;padding:17px;margin-bottom:15px}
+main{max-width:1100px;margin:auto;padding:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
+.tabs button{white-space:nowrap;background:#713c59}
+.tabs button.active{background:#078bfa}
+.hidden{display:none!important}
+h2{color:#53bdff;margin-top:0}
+table{width:100%;border-collapse:collapse;min-width:500px}
+th,td{padding:11px;text-align:left;border-bottom:1px solid #29445f;font-size:14px}
+th{color:#ff9acb}
+.tablebox{overflow:auto}
+.small{font-size:12px;color:#a9bed4}
+.danger{background:#bd354b}
+.secondary{background:#294765}
+.total{font-size:25px;color:#ff83bd;font-weight:bold}
+#login{max-width:400px;margin:65px auto;padding:22px}
+#login h1{text-align:center;color:#ff83bd}
+#mensaje{color:#ffd27b;font-size:13px}
+.producto{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #29445f}
+.producto button{padding:9px}
+#ticket{display:none}
+
+#ticket{display:none;background:#fff0f6;color:#54243b;border:1px solid #e99abd;border-radius:14px;padding:20px;margin:18px auto;max-width:600px}
+#ticket h2{text-align:center;color:#c02d78}
+#ticket button{margin-top:15px}
+.loader{display:none;text-align:center;padding:18px;color:#ff9acb;font-weight:bold}
+.loader.visible{display:block}
+.spinner{display:inline-block;width:22px;height:22px;vertical-align:middle;border:3px solid #f4bdd5;border-top-color:#d63384;border-radius:50%;animation:girar .7s linear infinite;margin-right:9px}
+@keyframes girar{to{transform:rotate(360deg)}}
+.credit-corner{position:fixed;z-index:999;pointer-events:none;font-size:9px;color:#ff91c4;opacity:.8;padding:4px}
+.credit-tl{top:2px;left:2px}.credit-tr{top:2px;right:2px}
+.credit-bl{bottom:2px;left:2px}.credit-br{bottom:2px;right:2px}
+body.theme-light{background:#fff3f8;color:#49283a}
+body.theme-light header{background:#ffe0ed;border-color:#e9a4c2}
+body.theme-light .card{background:#fff;border-color:#efbfd3}
+body.theme-light input,body.theme-light select{background:#fff;color:#49283a;border-color:#e8a9c5}
+body.theme-light .tabs button{background:#f2c5d9;color:#713653}
+body.theme-light .tabs button.active{background:#d63384;color:white}
+body.theme-light .small,body.theme-light label{color:#98647e}
+body.theme-light th{color:#c02d78}
+body.theme-light .producto{border-color:#efbfd3}
+
+
+/* DISEÑO PROFESIONAL AZUL Y VERDE */
+body{background:#101820;color:#edf3f5}
+header{background:#172b3a;border-color:#29495a}
+header h1,#login h1{color:#35c9a0}
+button{background:#159b7b;color:white}
+input,select{background:#172630;border-color:#38515e;color:#edf3f5}
+label{color:#b6c9d1}
+.card{background:#1b2a35;border-color:#304653}
+.tabs button{background:#29404e}
+.tabs button.active{background:#159b7b}
+h2,th{color:#55d6b2}
+.total{color:#55d6b2}
+.secondary{background:#38566a}
+#mensaje{color:#f2ce75}
+.producto{border-color:#304653}
+.loader{color:#55d6b2}
+.spinner{border-color:#38515e;border-top-color:#35c9a0}
+#ticket{background:#fff;color:#172b3a;border-color:#b9d7cf}
+#ticket h2{color:#159b7b}
+body.theme-light{background:#f2f5f6;color:#263640}
+body.theme-light header{background:#fff;border-color:#dce5e8}
+body.theme-light .card{background:#fff;border-color:#dce5e8}
+body.theme-light input,body.theme-light select{background:#fff;color:#263640;border-color:#cbd9de}
+body.theme-light .tabs button{background:#dce8e8;color:#29404e}
+body.theme-light .tabs button.active{background:#159b7b;color:#fff}
+body.theme-light .small,body.theme-light label{color:#607780}
+body.theme-light th{color:#159b7b}
+body.theme-light .producto{border-color:#dce5e8}
+
+@media print{
+ body{background:white;color:black}
+ body *{visibility:hidden}
+ #ticket,#ticket *{visibility:visible}
+ #ticket{display:block!important;position:absolute;left:0;top:0;width:100%;padding:15px;color:black;font-family:monospace}
+ #ticket h2{text-align:center;color:black}
+}
+</style>
+</head>
+<body>
+
+<section id="login" class="card">
+<h1>DESPENSA LOLY</h1>
+<button type="button" id="themeLogin" class="secondary">🌙 / ☀️ Tema</button>
+<p style="text-align:center">Sistema de administración y caja</p>
+<form id="loginForm">
+<label>Correo electrónico</label>
+<input id="email" type="email" required>
+<label>Contraseña</label>
+<input id="password" type="password" required>
+<button type="submit" style="width:100%">INICIAR SESIÓN</button>
+</form>
+<p id="mensaje"></p>
+<div id="loader" class="loader"><span class="spinner"></span> Iniciando sesión...</div>
+</section>
+
+<div id="app" class="hidden">
+<header>
+<h1>DESPENSA LOLY</h1>
+<div>
+<button type="button" id="themeApp" class="secondary">🌙 / ☀️ Tema</button>
+<span id="correo" class="small"></span>
+<button id="logout" class="danger">Salir</button>
+</div>
+</header>
+
+<main>
+<div class="tabs">
+<button class="active" data-tab="inicio">INICIO</button>
+<button data-tab="productos">PRODUCTOS</button>
+<button data-tab="caja">CAJA</button>
+<button data-tab="historial">VENTAS</button>
+<button data-tab="categorias">CATEGORÍAS</button>
+</div>
+
+<section id="inicio" class="seccion">
+<h2>Panel de administración</h2>
+<div class="grid">
+<div class="card"><div class="small">Productos registrados</div><div class="total" id="totalProductos">0</div></div>
+<div class="card"><div class="small">Ventas de hoy</div><div class="total" id="ventasHoy">0</div></div>
+</div>
+<div class="card">
+<h3>Bienvenido al sistema</h3>
+<p>Desde aquí podés administrar los precios, productos, precios y ventas de DESPENSA LOLY.</p>
+</div>
+</section>
+
+<section id="productos" class="seccion hidden">
+<h2>Productos</h2>
+<div class="card">
+<h3>Agregar producto</h3>
+<form id="productoForm">
+<label>Nombre</label><input id="pNombre" required placeholder="Ej: Arroz">
+<label>Código (opcional)</label><input id="pCodigo" placeholder="Código de producto">
+<label>Categoría</label><select id="pCategoria"><option value="">Sin categoría</option></select>
+<div class="grid">
+<div><label>Precio (Gs.)</label><input id="pPrecio" type="number" min="0" required></div>
+
+</div>
+<label>Unidad</label>
+<select id="pUnidad">
+<option value="unidad">Unidad</option>
+<option value="kg">Kilogramo</option>
+<option value="litro">Litro</option>
+<option value="paquete">Paquete</option>
+<option value="caja">Caja</option>
+</select>
+<button>GUARDAR PRODUCTO</button>
+</form>
+</div>
+<div class="card">
+<input id="buscarProducto" placeholder="Buscar producto...">
+<div class="tablebox"><table>
+<thead><tr><th>Producto</th><th>Precio</th><th>Acciones</th></tr></thead>
+<tbody id="listaProductos"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="caja" class="seccion hidden">
+<h2>Caja / Nueva venta</h2>
+<div class="grid">
+<div class="card">
+<h3>Buscar productos</h3>
+<input id="buscarCaja" placeholder="Nombre del producto...">
+<div id="productosCaja"></div>
+</div>
+<div class="card">
+<h3>Carrito</h3>
+<div id="carrito"></div>
+<p class="total">Total: <span id="totalCaja">0</span> Gs.</p>
+<label>Efectivo recibido (Gs.)</label>
+<input id="efectivo" type="number" min="0" placeholder="Ej: 50000">
+<p>Vuelto: <strong id="vuelto">0 Gs.</strong></p>
+<button id="cobrar" style="width:100%">COBRAR VENTA</button>
+<p id="mensajeCaja" class="small"></p>
+</div>
+</div>
+</section>
+
+<section id="historial" class="seccion hidden">
+<h2>Historial de ventas</h2>
+<div class="card">
+<button id="actualizarVentas">ACTUALIZAR</button>
+<div class="tablebox"><table>
+<thead><tr><th>Ticket</th><th>Fecha</th><th>Total</th><th>Efectivo</th><th>Vuelto</th></tr></thead>
+<tbody id="listaVentas"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="categorias" class="seccion hidden">
+<h2>Categorías</h2>
+<div class="card">
+<form id="categoriaForm">
+<label>Nueva categoría</label>
+<input id="categoriaNombre" required placeholder="Ej: Bebidas">
+<button>AGREGAR CATEGORÍA</button>
+</form>
+<div id="listaCategorias"></div>
+</div>
+</section>
+</main>
+</div>
+
+<div id="ticket"></div>
+
+<script>
+const SUPABASE_URL="https://iymydkyhwhndxxslmpmt.supabase.co";
+const KEY="sb_publishable_Ebrmgl_105huevLd7Mb6oQ_6ab_YR5X";
+if (!window.supabase) {
+  alert("ERROR: No se pudo cargar Supabase. Revisá tu conexión.");
+  throw new Error("Supabase no está disponible");
+}
+const db=supabase.createClient(SUPABASE_URL,KEY);
+const $=id=>document.getElementById(id);
+const gs=n=>Number(n||0).toLocaleString("es-PY");
+let usuario=null,productos=[],categorias=[],carrito=[];
+
+function aplicarTema(){
+ const tema=localStorage.getItem("loly-tema")||"oscuro";
+ document.body.classList.toggle("theme-light",tema==="claro");
+}
+function cambiarTema(){
+ const nuevo=document.body.classList.contains("theme-light")?"oscuro":"claro";
+ localStorage.setItem("loly-tema",nuevo);
+ aplicarTema();
+}
+aplicarTema();
+$("themeLogin").onclick=cambiarTema;
+$("themeApp").onclick=cambiarTema;
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ const boton=$("loginForm").querySelector("button");
+ boton.disabled=true;
+ $("loader").classList.add("visible");
+ $("mensaje").textContent="Verificando acceso...";
+ try {
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error) throw error;
+  $("mensaje").textContent="Acceso correcto. Cargando administrador...";
+  if(!data || !data.user) throw new Error("No se recibieron los datos del usuario.");
+  await iniciar(data.user);
+ } catch(error) {
+  console.error("Error al iniciar:",error);
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("mensaje").textContent="ERROR: "+(error.message||String(error));
+ } finally {
+  boton.disabled=false;
+  $("loader").classList.remove("visible");
+ }
+};
+
+async function iniciar(usuarioAutenticado=null){
+ let user=usuarioAutenticado;
+ if(!user){
+  const {data,error}=await db.auth.getUser();
+  if(error) throw error;
+  user=data.user;
+ }
+ if(!user) throw new Error("No se encontró una sesión activa.");
+ const {data:rol,error}=await db.from("loly_roles")
+ .select("role,activo").eq("user_id",user.id).maybeSingle();
+ if(error||!rol||!rol.activo||rol.role!=="admin"){
+  $("mensaje").textContent="Esta cuenta no tiene permisos de administrador.";
+  await db.auth.signOut();
+  return;
+ }
+ usuario=user;
+ $("login").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("correo").textContent=user.email;
+ await cargarTodo();
+}
+
+$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+
+document.querySelectorAll("[data-tab]").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));
+  document.querySelectorAll(".seccion").forEach(x=>x.classList.add("hidden"));
+  b.classList.add("active");
+  $(b.dataset.tab).classList.remove("hidden");
+  if(b.dataset.tab==="caja")mostrarProductosCaja();
+  if(b.dataset.tab==="historial")cargarVentas();
+ };
+});
+
+async function cargarTodo(){
+ await cargarCategorias();
+ await cargarProductos();
+ await cargarVentas();
+ await resumen();
+}
+
+async function cargarCategorias(){
+ const {data,error}=await db.from("loly_categorias").select("*").order("nombre");
+ if(error){alert("Error cargando categorías: "+error.message);return;}
+ categorias=data||[];
+ $("pCategoria").innerHTML='<option value="">Sin categoría</option>'+
+ categorias.map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join("");
+ $("listaCategorias").innerHTML=categorias.map(c=>
+ `<p>${esc(c.nombre)}</p>`).join("")||"Todavía no hay categorías.";
+}
+
+$("categoriaForm").onsubmit=async e=>{
+ e.preventDefault();
+ const nombre=$("categoriaNombre").value.trim();
+ const {error}=await db.from("loly_categorias").insert({nombre});
+ if(error){alert(error.message);return;}
+ $("categoriaNombre").value="";
+ await cargarCategorias();
+};
+
+async function cargarProductos(){
+ const {data,error}=await db.from("loly_productos").select("*").eq("activo",true).order("nombre");
+ if(error){alert("Error cargando productos: "+error.message);return;}
+ productos=data||[];
+ $("totalProductos").textContent=productos.length;
+ mostrarListaProductos();
+ mostrarProductosCaja();
+}
+
+$("productoForm").onsubmit=async e=>{
+ e.preventDefault();
+ const codigo=$("pCodigo").value.trim();
+ const item={
+  nombre:$("pNombre").value.trim(),
+  codigo:codigo||null,
+  categoria_id:$("pCategoria").value||null,
+  precio:Number($("pPrecio").value),
+  unidad:$("pUnidad").value,
+  activo:true
+ };
+ const {error}=await db.from("loly_productos").insert(item);
+ if(error){alert("No se pudo guardar: "+error.message);return;}
+ $("productoForm").reset();
+ await cargarProductos();
+ alert("Producto guardado correctamente.");
+};
+
+function mostrarListaProductos(){
+ const q=$("buscarProducto").value.toLowerCase();
+ $("listaProductos").innerHTML=productos.filter(p=>p.nombre.toLowerCase().includes(q))
+ .map(p=>`<tr>
+ <td>${esc(p.nombre)}<div class="small">${esc(p.codigo||"")}</div></td>
+ 
+ <td><button onclick="editarProducto('${p.id}')">Editar</button>
+ <button class="danger" onclick="desactivarProducto('${p.id}')">X</button></td>
+ </tr>`).join("");
+}
+$("buscarProducto").oninput=mostrarListaProductos;
+
+window.editarProducto=async id=>{
+ const p=productos.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const precio=prompt("Nuevo precio en guaraníes:",p.precio);
+ if(precio===null)return;
+ if(!Number.isFinite(Number(precio))||Number(precio)<0){
+  alert("Ingresá un precio válido.");return;
+ }
+ const {error}=await db.from("loly_productos")
+  .update({precio:Number(precio)}).eq("id",id);
+ if(error){alert(error.message);return;}
+ await cargarProductos();
+};
+
+window.desactivarProducto=async id=>{
+ if(!confirm("¿Desactivar este producto?"))return;
+ const {error}=await db.from("loly_productos").update({activo:false}).eq("id",id);
+ if(error){alert(error.message);return;}
+ await cargarProductos();
+};
+
+function mostrarProductosCaja(){
+ const q=$("buscarCaja").value.toLowerCase();
+ $("productosCaja").innerHTML=productos.filter(p=>p.nombre.toLowerCase().includes(q))
+ .map(p=>`<div class="producto">
+ <div><b>${esc(p.nombre)}</b></div>
+ <button onclick="agregarCarrito('${p.id}')">+</button>
+ </div>`).join("");
+}
+$("buscarCaja").oninput=mostrarProductosCaja;
+
+window.agregarCarrito=id=>{
+ const p=productos.find(x=>String(x.id)===String(id));
+ if(!p)return;
+ const existente=carrito.find(x=>String(x.id)===String(id));
+ if(existente){
+  existente.cantidad++;
+ }else{
+  carrito.push({...p,cantidad:1});
+ }
+ mostrarCarrito();
+};
+
+window.cambiarCantidad=(id,delta)=>{
+ const x=carrito.find(p=>String(p.id)===String(id));
+ if(!x)return;
+ const nueva=x.cantidad+delta;
+ if(nueva<=0)carrito=carrito.filter(p=>String(p.id)!==String(id));
+ else x.cantidad=nueva;
+ mostrarCarrito();
+};
+
+function total(){return carrito.reduce((s,p)=>s+p.precio*p.cantidad,0);}
+function mostrarCarrito(){
+ $("carrito").innerHTML=carrito.map(p=>`
+ <div class="producto"><div>${esc(p.nombre)}<br>
+ <span class="small">${p.cantidad} × ${gs(p.precio)} = ${gs(p.precio*p.cantidad)} Gs.</span></div>
+ <div><button onclick="cambiarCantidad('${p.id}',-1)">−</button>
+ <button onclick="cambiarCantidad('${p.id}',1)">+</button></div></div>`).join("")||"Carrito vacío.";
+ $("totalCaja").textContent=gs(total());
+ calcularVuelto();
+}
+$("efectivo").oninput=calcularVuelto;
+function calcularVuelto(){
+ const v=Number($("efectivo").value||0)-total();
+ $("vuelto").textContent=gs(Math.max(0,v))+" Gs.";
+}
+
+$("cobrar").onclick=async()=>{
+ if(!carrito.length){alert("Agregá productos al carrito.");return;}
+ const suma=total(),efectivo=Number($("efectivo").value);
+ if(!Number.isFinite(efectivo)||efectivo<suma){alert("El efectivo recibido no alcanza.");return;}
+ $("cobrar").disabled=true;
+ $("mensajeCaja").textContent="Registrando venta...";
+ const vuelto=efectivo-suma;
+ const {data:venta,error}=await db.from("loly_ventas").insert({
+  cajero_id:usuario.id,subtotal:suma,total:suma,
+  efectivo_recibido:efectivo,vuelto:vuelto
+ }).select().single();
+ if(error){$("mensajeCaja").textContent=error.message;$("cobrar").disabled=false;return;}
+ const items=carrito.map(p=>({
+  venta_id:venta.id,producto_id:p.id,nombre_producto:p.nombre,
+  cantidad:p.cantidad,precio_unitario:p.precio,
+  total_linea:p.precio*p.cantidad
+ }));
+ const {error:itemError}=await db.from("loly_venta_items").insert(items);
+ if(itemError){
+  $("mensajeCaja").textContent="La venta se registró, pero hubo un error con los detalles: "+itemError.message;
+  $("cobrar").disabled=false;
+  return;
+ }
+ imprimirTicket(venta,carrito,suma,efectivo,vuelto);
+ carrito=[];
+ $("efectivo").value="";
+ mostrarCarrito();
+ await cargarProductos();
+ await cargarVentas();
+ await resumen();
+ $("mensajeCaja").textContent="Venta registrada correctamente.";
+ $("cobrar").disabled=false;
+};
+
+function imprimirTicket(v,items,suma,efectivo,vuelto){
+ const fecha=new Date(v.created_at||Date.now()).toLocaleString("es-PY");
+ $("ticket").innerHTML=`
+ <h2>DESPENSA LOLY</h2><center>Gracias por su compra</center>
+ <hr>Ticket N° ${v.numero_ticket}<br>${fecha}<hr>
+ ${items.map(p=>`<div>${esc(p.nombre)}<br>${p.cantidad} x ${gs(p.precio)} = ${gs(p.cantidad*p.precio)} Gs.</div>`).join("<hr>")}
+ <hr><b>TOTAL: ${gs(suma)} Gs.</b><br>
+ Efectivo: ${gs(efectivo)} Gs.<br>
+ Vuelto: ${gs(vuelto)} Gs.<hr>
+ <center>¡Vuelva pronto!</center>`;
+ $("ticket").style.display="block";
+ const cerrar=document.createElement("button");
+ cerrar.textContent="CERRAR TICKET";
+ cerrar.onclick=()=>{$("ticket").style.display="none";};
+ $("ticket").appendChild(cerrar);
+ $("ticket").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+async function cargarVentas(){
+ const {data,error}=await db.from("loly_ventas").select("*").order("created_at",{ascending:false}).limit(100);
+ if(error){console.error(error);return;}
+ $("listaVentas").innerHTML=(data||[]).map(v=>`
+ <tr><td>${v.numero_ticket}</td>
+ <td>${new Date(v.created_at).toLocaleString("es-PY")}</td>
+ <td>${gs(v.total)} Gs.</td><td>${gs(v.efectivo_recibido)} Gs.</td>
+ <td>${gs(v.vuelto)} Gs.</td></tr>`).join("");
+}
+$("actualizarVentas").onclick=cargarVentas;
+
+async function resumen(){
+ const inicio=new Date();inicio.setHours(0,0,0,0);
+ const {data,error}=await db.from("loly_ventas").select("total")
+ .gte("created_at",inicio.toISOString());
+ if(error)return;
+ const ventas=data||[];
+ $("ventasHoy").textContent=ventas.length;
+
+}
+
+function esc(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+db.auth.getSession().then(async ({data,error})=>{
+ try{
+  if(error) throw error;
+  if(data.session && data.session.user) await iniciar(data.session.user);
+ }catch(error){
+  console.error("Error al recuperar sesión:",error);
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("mensaje").textContent="Error de sesión: "+(error.message||String(error));
+ }
+});
+</script>
+</body>
+</html>
