@@ -191,7 +191,8 @@ $("loginForm").onsubmit=async e=>{
   });
   if(error) throw error;
   $("mensaje").textContent="Acceso correcto. Cargando administrador...";
-  await iniciar();
+  if(!data || !data.user) throw new Error("No se recibieron los datos del usuario.");
+  await iniciar(data.user);
  } catch(error) {
   console.error("Error al iniciar:",error);
   $("app").classList.add("hidden");
@@ -202,9 +203,14 @@ $("loginForm").onsubmit=async e=>{
  }
 };
 
-async function iniciar(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
+async function iniciar(usuarioAutenticado=null){
+ let user=usuarioAutenticado;
+ if(!user){
+  const {data,error}=await db.auth.getUser();
+  if(error) throw error;
+  user=data.user;
+ }
+ if(!user) throw new Error("No se encontró una sesión activa.");
  const {data:rol,error}=await db.from("loly_roles")
  .select("role,activo").eq("user_id",user.id).maybeSingle();
  if(error||!rol||!rol.activo||rol.role!=="admin"){
@@ -451,8 +457,16 @@ function esc(s){
  }[c]));
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session)iniciar();
+db.auth.getSession().then(async ({data,error})=>{
+ try{
+  if(error) throw error;
+  if(data.session && data.session.user) await iniciar(data.session.user);
+ }catch(error){
+  console.error("Error al recuperar sesión:",error);
+  $("app").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("mensaje").textContent="Error de sesión: "+(error.message||String(error));
+ }
 });
 </script>
 </body>
