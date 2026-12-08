@@ -7,35 +7,56 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:#edf5ff;font-family:Arial,sans-serif}
-header{padding:20px;background:#102944;border-bottom:1px solid #245078;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
-header h1{margin:0;color:#53bdff;font-size:23px}
-button{border:0;border-radius:9px;padding:12px 16px;background:#078bfa;color:white;font-weight:bold;cursor:pointer}
+body{margin:0;background:#281724;color:#fff0f7;font-family:Arial,sans-serif;transition:.25s}
+header{padding:20px;background:#49263b;border-bottom:1px solid #a84f7c;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;color:#ff8fc4;font-size:23px}
+button{border:0;border-radius:9px;padding:12px 16px;background:#d63384;color:white;font-weight:bold;cursor:pointer}
 button:hover{filter:brightness(1.15)}
-input,select{width:100%;padding:12px;margin:7px 0 13px;background:#091a2d;border:1px solid #315477;color:white;border-radius:8px}
+input,select{width:100%;padding:12px;margin:7px 0 13px;background:#351f2d;border:1px solid #a65d81;color:#fff0f7;border-radius:8px}
 label{font-size:13px;color:#a9c7e5}
-.card{background:#10243b;border:1px solid #234664;border-radius:14px;padding:17px;margin-bottom:15px}
+.card{background:#42283a;border:1px solid #854663;border-radius:14px;padding:17px;margin-bottom:15px}
 main{max-width:1100px;margin:auto;padding:17px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
 .tabs{display:flex;gap:8px;overflow:auto;margin:15px 0}
-.tabs button{white-space:nowrap;background:#1b3856}
+.tabs button{white-space:nowrap;background:#713c59}
 .tabs button.active{background:#078bfa}
 .hidden{display:none!important}
 h2{color:#53bdff;margin-top:0}
 table{width:100%;border-collapse:collapse;min-width:500px}
 th,td{padding:11px;text-align:left;border-bottom:1px solid #29445f;font-size:14px}
-th{color:#66c6ff}
+th{color:#ff9acb}
 .tablebox{overflow:auto}
 .small{font-size:12px;color:#a9bed4}
 .danger{background:#bd354b}
 .secondary{background:#294765}
-.total{font-size:25px;color:#5ac5ff;font-weight:bold}
+.total{font-size:25px;color:#ff83bd;font-weight:bold}
 #login{max-width:400px;margin:65px auto;padding:22px}
-#login h1{text-align:center;color:#53bdff}
+#login h1{text-align:center;color:#ff83bd}
 #mensaje{color:#ffd27b;font-size:13px}
 .producto{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #29445f}
 .producto button{padding:9px}
 #ticket{display:none}
+
+#ticket{display:none;background:#fff0f6;color:#54243b;border:1px solid #e99abd;border-radius:14px;padding:20px;margin:18px auto;max-width:600px}
+#ticket h2{text-align:center;color:#c02d78}
+#ticket button{margin-top:15px}
+.loader{display:none;text-align:center;padding:18px;color:#ff9acb;font-weight:bold}
+.loader.visible{display:block}
+.spinner{display:inline-block;width:22px;height:22px;vertical-align:middle;border:3px solid #f4bdd5;border-top-color:#d63384;border-radius:50%;animation:girar .7s linear infinite;margin-right:9px}
+@keyframes girar{to{transform:rotate(360deg)}}
+.credit-corner{position:fixed;z-index:999;pointer-events:none;font-size:9px;color:#ff91c4;opacity:.8;padding:4px}
+.credit-tl{top:2px;left:2px}.credit-tr{top:2px;right:2px}
+.credit-bl{bottom:2px;left:2px}.credit-br{bottom:2px;right:2px}
+body.theme-light{background:#fff3f8;color:#49283a}
+body.theme-light header{background:#ffe0ed;border-color:#e9a4c2}
+body.theme-light .card{background:#fff;border-color:#efbfd3}
+body.theme-light input,body.theme-light select{background:#fff;color:#49283a;border-color:#e8a9c5}
+body.theme-light .tabs button{background:#f2c5d9;color:#713653}
+body.theme-light .tabs button.active{background:#d63384;color:white}
+body.theme-light .small,body.theme-light label{color:#98647e}
+body.theme-light th{color:#c02d78}
+body.theme-light .producto{border-color:#efbfd3}
+
 @media print{
  body{background:white;color:black}
  body *{visibility:hidden}
@@ -49,7 +70,8 @@ th{color:#66c6ff}
 
 <section id="login" class="card">
 <h1>DESPENSA LOLY</h1>
-<p style="text-align:center">Sistema de administración y caja</p>
+<button type="button" id="themeLogin" class="secondary">🌙 / ☀️ Tema</button>
+<p style="text-align:center>Sistema de administración y caja</p>
 <form id="loginForm">
 <label>Correo electrónico</label>
 <input id="email" type="email" required>
@@ -58,12 +80,14 @@ th{color:#66c6ff}
 <button style="width:100%">INICIAR SESIÓN</button>
 </form>
 <p id="mensaje"></p>
+<div id="loader" class="loader"><span class="spinner"></span> Iniciando sesión...</div>
 </section>
 
 <div id="app" class="hidden">
 <header>
 <h1>DESPENSA LOLY</h1>
 <div>
+<button type="button" id="themeApp" class="secondary">🌙 / ☀️ Tema</button>
 <span id="correo" class="small"></span>
 <button id="logout" class="danger">Salir</button>
 </div>
@@ -83,7 +107,6 @@ th{color:#66c6ff}
 <div class="grid">
 <div class="card"><div class="small">Productos registrados</div><div class="total" id="totalProductos">0</div></div>
 <div class="card"><div class="small">Ventas de hoy</div><div class="total" id="ventasHoy">0</div></div>
-<div class="card"><div class="small">Total vendido hoy</div><div class="total" id="dineroHoy">0 Gs.</div></div>
 </div>
 <div class="card">
 <h3>Bienvenido al sistema</h3>
@@ -138,7 +161,7 @@ th{color:#66c6ff}
 <label>Efectivo recibido (Gs.)</label>
 <input id="efectivo" type="number" min="0" placeholder="Ej: 50000">
 <p>Vuelto: <strong id="vuelto">0 Gs.</strong></p>
-<button id="cobrar" style="width:100%">COBRAR E IMPRIMIR TICKET</button>
+<button id="cobrar" style="width:100%">COBRAR VENTA</button>
 <p id="mensajeCaja" class="small"></p>
 </div>
 </div>
@@ -170,6 +193,10 @@ th{color:#66c6ff}
 </div>
 
 <div id="ticket"></div>
+<div class="credit-corner credit-tl">Desarrollado por Lucas Escobar</div>
+<div class="credit-corner credit-tr">Desarrollado por Lucas Escobar</div>
+<div class="credit-corner credit-bl">Desarrollado por Lucas Escobar</div>
+<div class="credit-corner credit-br">Desarrollado por Lucas Escobar</div>
 
 <script>
 const SUPABASE_URL="https://iymydkyhwhndxxslmpmt.supabase.co";
@@ -183,10 +210,24 @@ const $=id=>document.getElementById(id);
 const gs=n=>Number(n||0).toLocaleString("es-PY");
 let usuario=null,productos=[],categorias=[],carrito=[];
 
+function aplicarTema(){
+ const tema=localStorage.getItem("loly-tema")||"oscuro";
+ document.body.classList.toggle("theme-light",tema==="claro");
+}
+function cambiarTema(){
+ const nuevo=document.body.classList.contains("theme-light")?"oscuro":"claro";
+ localStorage.setItem("loly-tema",nuevo);
+ aplicarTema();
+}
+aplicarTema();
+$("themeLogin").onclick=cambiarTema;
+$("themeApp").onclick=cambiarTema;
+
 $("loginForm").onsubmit=async e=>{
  e.preventDefault();
  const boton=$("loginForm").querySelector("button");
  boton.disabled=true;
+ $("loader").classList.add("visible");
  $("mensaje").textContent="Verificando acceso...";
  try {
   const {data,error}=await db.auth.signInWithPassword({
@@ -204,6 +245,7 @@ $("loginForm").onsubmit=async e=>{
   $("mensaje").textContent="ERROR: "+(error.message||String(error));
  } finally {
   boton.disabled=false;
+  $("loader").classList.remove("visible");
  }
 };
 
@@ -431,7 +473,12 @@ function imprimirTicket(v,items,suma,efectivo,vuelto){
  Efectivo: ${gs(efectivo)} Gs.<br>
  Vuelto: ${gs(vuelto)} Gs.<hr>
  <center>¡Vuelva pronto!</center>`;
- window.print();
+ $("ticket").style.display="block";
+ const cerrar=document.createElement("button");
+ cerrar.textContent="CERRAR TICKET";
+ cerrar.onclick=()=>{$("ticket").style.display="none";};
+ $("ticket").appendChild(cerrar);
+ $("ticket").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 async function cargarVentas(){
@@ -452,7 +499,7 @@ async function resumen(){
  if(error)return;
  const ventas=data||[];
  $("ventasHoy").textContent=ventas.length;
- $("dineroHoy").textContent=gs(ventas.reduce((s,v)=>s+Number(v.total),0))+" Gs.";
+
 }
 
 function esc(s){
