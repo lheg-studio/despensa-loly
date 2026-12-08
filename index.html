@@ -57,6 +57,36 @@ body.theme-light .small,body.theme-light label{color:#98647e}
 body.theme-light th{color:#c02d78}
 body.theme-light .producto{border-color:#efbfd3}
 
+
+/* DISEÑO PROFESIONAL AZUL Y VERDE */
+body{background:#101820;color:#edf3f5}
+header{background:#172b3a;border-color:#29495a}
+header h1,#login h1{color:#35c9a0}
+button{background:#159b7b;color:white}
+input,select{background:#172630;border-color:#38515e;color:#edf3f5}
+label{color:#b6c9d1}
+.card{background:#1b2a35;border-color:#304653}
+.tabs button{background:#29404e}
+.tabs button.active{background:#159b7b}
+h2,th{color:#55d6b2}
+.total{color:#55d6b2}
+.secondary{background:#38566a}
+#mensaje{color:#f2ce75}
+.producto{border-color:#304653}
+.loader{color:#55d6b2}
+.spinner{border-color:#38515e;border-top-color:#35c9a0}
+#ticket{background:#fff;color:#172b3a;border-color:#b9d7cf}
+#ticket h2{color:#159b7b}
+body.theme-light{background:#f2f5f6;color:#263640}
+body.theme-light header{background:#fff;border-color:#dce5e8}
+body.theme-light .card{background:#fff;border-color:#dce5e8}
+body.theme-light input,body.theme-light select{background:#fff;color:#263640;border-color:#cbd9de}
+body.theme-light .tabs button{background:#dce8e8;color:#29404e}
+body.theme-light .tabs button.active{background:#159b7b;color:#fff}
+body.theme-light .small,body.theme-light label{color:#607780}
+body.theme-light th{color:#159b7b}
+body.theme-light .producto{border-color:#dce5e8}
+
 @media print{
  body{background:white;color:black}
  body *{visibility:hidden}
@@ -110,7 +140,7 @@ body.theme-light .producto{border-color:#efbfd3}
 </div>
 <div class="card">
 <h3>Bienvenido al sistema</h3>
-<p>Desde aquí podés administrar los precios, productos, stock y ventas de DESPENSA LOLY.</p>
+<p>Desde aquí podés administrar los precios, productos, precios y ventas de DESPENSA LOLY.</p>
 </div>
 </section>
 
@@ -124,7 +154,7 @@ body.theme-light .producto{border-color:#efbfd3}
 <label>Categoría</label><select id="pCategoria"><option value="">Sin categoría</option></select>
 <div class="grid">
 <div><label>Precio (Gs.)</label><input id="pPrecio" type="number" min="0" required></div>
-<div><label>Stock</label><input id="pStock" type="number" min="0" step="0.01" value="0"></div>
+
 </div>
 <label>Unidad</label>
 <select id="pUnidad">
@@ -140,7 +170,7 @@ body.theme-light .producto{border-color:#efbfd3}
 <div class="card">
 <input id="buscarProducto" placeholder="Buscar producto...">
 <div class="tablebox"><table>
-<thead><tr><th>Producto</th><th>Precio</th><th>Stock</th><th>Acciones</th></tr></thead>
+<thead><tr><th>Producto</th><th>Precio</th><th>Acciones</th></tr></thead>
 <tbody id="listaProductos"></tbody>
 </table></div>
 </div>
@@ -323,7 +353,6 @@ $("productoForm").onsubmit=async e=>{
   codigo:codigo||null,
   categoria_id:$("pCategoria").value||null,
   precio:Number($("pPrecio").value),
-  stock:Number($("pStock").value||0),
   unidad:$("pUnidad").value,
   activo:true
  };
@@ -339,7 +368,7 @@ function mostrarListaProductos(){
  $("listaProductos").innerHTML=productos.filter(p=>p.nombre.toLowerCase().includes(q))
  .map(p=>`<tr>
  <td>${esc(p.nombre)}<div class="small">${esc(p.codigo||"")}</div></td>
- <td>${gs(p.precio)} Gs.</td><td>${p.stock} ${esc(p.unidad)}</td>
+ 
  <td><button onclick="editarProducto('${p.id}')">Editar</button>
  <button class="danger" onclick="desactivarProducto('${p.id}')">X</button></td>
  </tr>`).join("");
@@ -351,13 +380,11 @@ window.editarProducto=async id=>{
  if(!p)return;
  const precio=prompt("Nuevo precio en guaraníes:",p.precio);
  if(precio===null)return;
- const stock=prompt("Nuevo stock:",p.stock);
- if(stock===null)return;
- if(!Number.isFinite(Number(precio))||Number(precio)<0||
- !Number.isFinite(Number(stock))||Number(stock)<0){alert("Ingresá valores válidos.");return;}
- const {error}=await db.from("loly_productos").update({
-  precio:Number(precio),stock:Number(stock)
- }).eq("id",id);
+ if(!Number.isFinite(Number(precio))||Number(precio)<0){
+  alert("Ingresá un precio válido.");return;
+ }
+ const {error}=await db.from("loly_productos")
+  .update({precio:Number(precio)}).eq("id",id);
  if(error){alert(error.message);return;}
  await cargarProductos();
 };
@@ -373,7 +400,7 @@ function mostrarProductosCaja(){
  const q=$("buscarCaja").value.toLowerCase();
  $("productosCaja").innerHTML=productos.filter(p=>p.nombre.toLowerCase().includes(q))
  .map(p=>`<div class="producto">
- <div><b>${esc(p.nombre)}</b><div class="small">${gs(p.precio)} Gs. · Stock: ${p.stock}</div></div>
+ <div><b>${esc(p.nombre)}</b></div>
  <button onclick="agregarCarrito('${p.id}')">+</button>
  </div>`).join("");
 }
@@ -384,10 +411,8 @@ window.agregarCarrito=id=>{
  if(!p)return;
  const existente=carrito.find(x=>String(x.id)===String(id));
  if(existente){
-  if(existente.cantidad+1>p.stock){alert("Stock insuficiente.");return;}
   existente.cantidad++;
  }else{
-  if(p.stock<1){alert("No hay stock disponible.");return;}
   carrito.push({...p,cantidad:1});
  }
  mostrarCarrito();
@@ -396,10 +421,8 @@ window.agregarCarrito=id=>{
 window.cambiarCantidad=(id,delta)=>{
  const x=carrito.find(p=>String(p.id)===String(id));
  if(!x)return;
- const original=productos.find(p=>String(p.id)===String(id));
  const nueva=x.cantidad+delta;
  if(nueva<=0)carrito=carrito.filter(p=>String(p.id)!==String(id));
- else if(nueva>original.stock){alert("Stock insuficiente.");return;}
  else x.cantidad=nueva;
  mostrarCarrito();
 };
@@ -442,11 +465,6 @@ $("cobrar").onclick=async()=>{
   $("mensajeCaja").textContent="La venta se registró, pero hubo un error con los detalles: "+itemError.message;
   $("cobrar").disabled=false;
   return;
- }
- for(const p of carrito){
-  const {error:stockError}=await db.from("loly_productos")
-   .update({stock:p.stock-p.cantidad}).eq("id",p.id);
-  if(stockError)console.error(stockError);
  }
  imprimirTicket(venta,carrito,suma,efectivo,vuelto);
  carrito=[];
