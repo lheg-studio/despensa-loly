@@ -3,89 +3,439 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DESPENSA LOLY | Productos y precios</title>
+<title>DESPENSA LOLY | Catálogo y Caja</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f6;color:#263640;font-family:Arial,sans-serif}
-header{background:#172b3a;color:white;padding:25px 16px;text-align:center;border-bottom:4px solid #159b7b}
-header h1{margin:0;color:#55d6b2;font-size:27px}
-header p{margin:8px 0 0;color:#d4e3e8}
-main{max-width:950px;margin:25px auto;padding:0 15px}
-.buscador{background:white;padding:15px;border-radius:13px;box-shadow:0 3px 12px #0000000c;margin-bottom:18px}
-input{width:100%;padding:14px;border:1px solid #cbd9de;border-radius:9px;font-size:16px;outline-color:#159b7b}
-.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
-.producto{background:white;border:1px solid #dce5e8;border-left:5px solid #159b7b;border-radius:12px;padding:17px;box-shadow:0 3px 12px #00000009}
-.nombre{font-size:17px;font-weight:bold;color:#263640}
-.unidad{font-size:12px;color:#71848b;margin-top:6px}
-.precio{font-size:22px;font-weight:bold;color:#159b7b;margin-top:12px}
-.estado{text-align:center;padding:25px;color:#607780}
-footer{text-align:center;padding:25px;color:#71848b;font-size:12px}
+body{margin:0;background:#f2f5f6;color:#263640;font-family:Arial,sans-serif;transition:.2s}
+header{background:#172b3a;color:white;padding:20px 15px;border-bottom:4px solid #159b7b}
+.head{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header h1{margin:0;color:#55d6b2;font-size:25px}
+header p{margin:6px 0 0;color:#d4e3e8}
+button{border:0;border-radius:9px;padding:11px 15px;background:#159b7b;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#38566a}
+.danger{background:#bd354b}
+main{max-width:1100px;margin:22px auto;padding:0 14px}
+input{width:100%;padding:13px;border:1px solid #cbd9de;border-radius:9px;font-size:15px;margin:7px 0 13px;background:white;color:#263640}
+label{font-size:13px;font-weight:bold;color:#607780}
+.card{background:white;border:1px solid #dce5e8;border-radius:13px;padding:17px;margin-bottom:16px;box-shadow:0 3px 12px #00000009}
+h2{color:#159b7b;margin-top:0}
+.hidden{display:none!important}
+.lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}
+.producto{background:white;border:1px solid #dce5e8;border-left:5px solid #159b7b;border-radius:12px;padding:16px}
+.nombre{font-weight:bold;font-size:16px}
+.unidad{font-size:12px;color:#71848b;margin-top:5px}
+.precio{font-size:21px;font-weight:bold;color:#159b7b;margin:12px 0}
+.estado{text-align:center;padding:22px;color:#607780}
+.barra{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:17px}
+.barra input{flex:1;min-width:180px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}
+.fila{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #e3eaed;padding:12px 0}
+.fila button{padding:8px 12px}
+.total{font-size:25px;color:#159b7b;font-weight:bold}
+#login{max-width:420px;margin:30px auto}
+#login h2{text-align:center}
+#mensaje,#mensajeCaja{font-size:13px;color:#b07820}
+#ticket{display:none;background:white;color:#172b3a;border:2px dashed #159b7b;border-radius:12px;padding:20px;max-width:500px;margin:20px auto}
+#ticket h2{text-align:center}
+.ticket-linea{display:flex;justify-content:space-between;gap:10px;margin:10px 0;font-size:14px}
+footer{text-align:center;padding:28px 12px;color:#71848b;font-size:12px}
+body.oscuro{background:#101820;color:#edf3f5}
+body.oscuro .card,body.oscuro .producto{background:#1b2a35;border-color:#304653;color:#edf3f5}
+body.oscuro input{background:#172630;border-color:#38515e;color:white}
+body.oscuro .unidad,body.oscuro label{color:#b6c9d1}
+body.oscuro .fila{border-color:#304653}
+body.oscuro .estado{color:#b6c9d1}
+body.oscuro footer{color:#b6c9d1}
+body.oscuro #ticket{background:white;color:#172b3a}
+@media print{
+ body *{visibility:hidden}
+ #ticket,#ticket *{visibility:visible}
+ #ticket{display:block!important;position:absolute;top:0;left:0;width:100%;max-width:none;border:0;color:black}
+ .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
+
 <header>
-<h1>DESPENSA LOLY</h1>
-<p>Productos y precios</p>
+ <div class="head">
+  <div>
+   <h1>DESPENSA LOLY</h1>
+   <p>Productos, precios y atención</p>
+  </div>
+  <div class="barra">
+   <button class="secondary" id="tema">🌙 / ☀️</button>
+   <button id="abrirLogin">🔐 Iniciar sesión</button>
+   <button id="salir" class="danger hidden">Salir</button>
+  </div>
+ </div>
 </header>
+
 <main>
-<div class="buscador">
-<input id="buscar" type="search" placeholder="Buscar producto...">
-</div>
-<div id="estado" class="estado">Cargando productos...</div>
-<div id="lista" class="lista"></div>
+
+<section id="login" class="card hidden">
+ <h2>Acceso autorizado</h2>
+ <p>Ingresá con tu cuenta de administrador o cajero.</p>
+ <form id="loginForm">
+  <label>Correo electrónico</label>
+  <input id="email" type="email" required>
+  <label>Contraseña</label>
+  <input id="password" type="password" required>
+  <button id="entrar" style="width:100%">INICIAR SESIÓN</button>
+ </form>
+ <p id="mensaje"></p>
+ <button id="cerrarLogin" class="secondary">Volver al catálogo</button>
+</section>
+
+<section id="catalogo">
+ <div class="barra">
+  <input id="buscar" type="search" placeholder="🔎 Buscar producto...">
+ </div>
+ <div id="estado" class="estado">Cargando productos...</div>
+ <div id="lista" class="lista"></div>
+</section>
+
+<section id="caja" class="hidden">
+ <div class="card">
+  <h2>🛒 Caja y carrito</h2>
+  <p id="usuarioActivo" class="unidad"></p>
+  <input id="buscarCaja" placeholder="Buscar producto para agregar...">
+  <div id="productosCaja"></div>
+ </div>
+
+ <div class="card">
+  <h2>Tu carrito</h2>
+  <div id="carrito">Carrito vacío.</div>
+  <p class="total">TOTAL: <span id="total">0</span> Gs.</p>
+  <label>Efectivo recibido (Gs.)</label>
+  <input id="efectivo" type="number" min="0" placeholder="Ej: 50000">
+  <p>Vuelto: <strong id="vuelto">0 Gs.</strong></p>
+  <button id="cobrar" style="width:100%">REGISTRAR VENTA</button>
+  <p id="mensajeCaja"></p>
+ </div>
+</section>
+
+<section id="ticket" class="hidden"></section>
+
 </main>
-<footer>DESPENSA LOLY · Lista de precios</footer>
+
+<footer>
+ DESPENSA LOLY<br><br>
+ DESARROLLADO POR LHEG-STUDIO * NOVEX STUDIO
+</footer>
+
 <script>
 const SUPABASE_URL="https://iymydkyhwhndxxslmpmt.supabase.co";
 const KEY="sb_publishable_Ebrmgl_105huevLd7Mb6oQ_6ab_YR5X";
+
 const db=supabase.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
-let productos=[];
 
-function gs(n){
- return Number(n||0).toLocaleString("es-PY")+" Gs.";
-}
+let usuario=null;
+let productos=[];
+let carrito=[];
+
+const gs=n=>Number(n||0).toLocaleString("es-PY");
+
 function esc(s){
  return String(s??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
-function mostrar(){
+
+function aplicarTema(){
+ document.body.classList.toggle("oscuro",localStorage.getItem("loly-tema")==="oscuro");
+}
+$("tema").onclick=()=>{
+ localStorage.setItem("loly-tema",
+  document.body.classList.contains("oscuro")?"claro":"oscuro");
+ aplicarTema();
+};
+aplicarTema();
+
+$("abrirLogin").onclick=()=>{
+ $("login").classList.remove("hidden");
+ $("catalogo").classList.add("hidden");
+ $("caja").classList.add("hidden");
+ $("ticket").classList.add("hidden");
+};
+$("cerrarLogin").onclick=()=>{
+ $("login").classList.add("hidden");
+ $("catalogo").classList.remove("hidden");
+};
+$("salir").onclick=async()=>{
+ await db.auth.signOut();
+ location.reload();
+};
+
+async function cargarProductos(){
+ $("estado").style.display="block";
+ $("estado").textContent="Cargando productos...";
+
+ const {data,error}=await db.from("loly_productos")
+  .select("id,nombre,precio,unidad")
+  .eq("activo",true)
+  .order("nombre");
+
+ if(error){
+  $("estado").textContent="No se pudieron cargar los productos.";
+  console.error(error);
+  return;
+ }
+
+ productos=data||[];
+ mostrarCatalogo();
+ mostrarProductosCaja();
+}
+
+function mostrarCatalogo(){
  const q=$("buscar").value.trim().toLowerCase();
  const filtrados=productos.filter(p=>p.nombre.toLowerCase().includes(q));
+
  $("lista").innerHTML=filtrados.map(p=>`
   <article class="producto">
    <div class="nombre">${esc(p.nombre)}</div>
    <div class="unidad">${esc(p.unidad||"Unidad")}</div>
-   <div class="precio">${gs(p.precio)}</div>
+   <div class="precio">${gs(p.precio)} Gs.</div>
   </article>
  `).join("");
- if(!filtrados.length){
-  $("estado").textContent="No se encontraron productos.";
-  $("estado").style.display="block";
- }else{
-  $("estado").style.display="none";
- }
+
+ $("estado").style.display=filtrados.length?"none":"block";
+ if(!filtrados.length)$("estado").textContent="No se encontraron productos.";
 }
-async function cargar(){
- $("estado").style.display="block";
- $("estado").textContent="Cargando productos...";
- const {data,error}=await db.from("loly_productos")
-  .select("nombre,precio,unidad")
-  .eq("activo",true)
-  .order("nombre");
- if(error){
-  $("estado").textContent="No se pudieron cargar los productos. Intentá nuevamente.";
+$("buscar").oninput=mostrarCatalogo;
+
+$("loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ $("entrar").disabled=true;
+ $("mensaje").textContent="Verificando acceso...";
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error)throw error;
+  await iniciar(data.user);
+ }catch(error){
   console.error(error);
+  $("mensaje").textContent="No se pudo iniciar sesión: "+error.message;
+ }finally{
+  $("entrar").disabled=false;
+ }
+};
+
+async function iniciar(user){
+ if(!user)throw new Error("No se encontró el usuario.");
+
+ const {data:rol,error}=await db.from("loly_roles")
+  .select("role,activo")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error)throw error;
+
+ const rolesPermitidos=["admin","cajero","cashier"];
+ if(!rol||!rol.activo||!rolesPermitidos.includes(rol.role)){
+  await db.auth.signOut();
+  throw new Error("Tu cuenta no tiene autorización para utilizar la caja.");
+ }
+
+ usuario=user;
+
+ $("login").classList.add("hidden");
+ $("catalogo").classList.remove("hidden");
+ $("caja").classList.remove("hidden");
+ $("abrirLogin").classList.add("hidden");
+ $("salir").classList.remove("hidden");
+ $("usuarioActivo").textContent="Sesión iniciada: "+user.email;
+
+ mostrarProductosCaja();
+}
+
+async function recuperarSesion(){
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(data.session)await iniciar(data.session.user);
+}
+
+function mostrarProductosCaja(){
+ if(!usuario)return;
+
+ const q=$("buscarCaja").value.trim().toLowerCase();
+ const encontrados=productos.filter(p=>p.nombre.toLowerCase().includes(q));
+
+ $("productosCaja").innerHTML=encontrados.map(p=>`
+  <div class="fila">
+   <div>
+    <b>${esc(p.nombre)}</b>
+    <div class="unidad">${gs(p.precio)} Gs.</div>
+   </div>
+   <button onclick="agregar('${p.id}')">AGREGAR +</button>
+  </div>
+ `).join("")||"No hay productos.";
+}
+$("buscarCaja").oninput=mostrarProductosCaja;
+
+window.agregar=id=>{
+ const p=productos.find(x=>String(x.id)===String(id));
+ if(!p)return;
+
+ const existente=carrito.find(x=>String(x.id)===String(id));
+ if(existente)existente.cantidad++;
+ else carrito.push({...p,cantidad:1});
+
+ mostrarCarrito();
+};
+
+window.cantidad=(id,cambio)=>{
+ const p=carrito.find(x=>String(x.id)===String(id));
+ if(!p)return;
+
+ p.cantidad+=cambio;
+ if(p.cantidad<=0)carrito=carrito.filter(x=>String(x.id)!==String(id));
+
+ mostrarCarrito();
+};
+
+function total(){
+ return carrito.reduce((s,p)=>s+Number(p.precio)*p.cantidad,0);
+}
+
+function mostrarCarrito(){
+ $("carrito").innerHTML=carrito.map(p=>`
+  <div class="fila">
+   <div>
+    <b>${esc(p.nombre)}</b>
+    <div class="unidad">${p.cantidad} × ${gs(p.precio)} = ${gs(p.cantidad*p.precio)} Gs.</div>
+   </div>
+   <div>
+    <button onclick="cantidad('${p.id}',-1)">−</button>
+    <button onclick="cantidad('${p.id}',1)">+</button>
+   </div>
+  </div>
+ `).join("")||"Carrito vacío.";
+
+ $("total").textContent=gs(total());
+ calcularVuelto();
+}
+
+function calcularVuelto(){
+ const efectivo=Number($("efectivo").value||0);
+ $("vuelto").textContent=gs(Math.max(0,efectivo-total()))+" Gs.";
+}
+$("efectivo").oninput=calcularVuelto;
+
+$("cobrar").onclick=async()=>{
+ if(!usuario){
+  alert("Iniciá sesión para registrar ventas.");
   return;
  }
- productos=data||[];
- mostrar();
+ if(!carrito.length){
+  alert("Agregá productos al carrito.");
+  return;
+ }
+
+ const suma=total();
+ const efectivo=Number($("efectivo").value);
+
+ if(!Number.isFinite(efectivo)||efectivo<suma){
+  alert("El efectivo recibido no alcanza.");
+  return;
+ }
+
+ $("cobrar").disabled=true;
+ $("mensajeCaja").textContent="Registrando venta...";
+
+ try{
+  const vuelto=efectivo-suma;
+
+  const {data:venta,error}=await db.from("loly_ventas").insert({
+   cajero_id:usuario.id,
+   subtotal:suma,
+   total:suma,
+   efectivo_recibido:efectivo,
+   vuelto:vuelto
+  }).select().single();
+
+  if(error)throw error;
+
+  const items=carrito.map(p=>({
+   venta_id:venta.id,
+   producto_id:p.id,
+   nombre_producto:p.nombre,
+   cantidad:p.cantidad,
+   precio_unitario:p.precio,
+   total_linea:p.precio*p.cantidad
+  }));
+
+  const {error:itemError}=await db.from("loly_venta_items").insert(items);
+  if(itemError){
+   throw new Error("La venta se registró, pero fallaron sus detalles: "+itemError.message);
+  }
+
+  mostrarTicket(venta,carrito,suma,efectivo,vuelto);
+
+  carrito=[];
+  $("efectivo").value="";
+  mostrarCarrito();
+
+  $("mensajeCaja").textContent="¡Venta registrada correctamente!";
+ }catch(error){
+  console.error(error);
+  $("mensajeCaja").textContent=error.message||"No se pudo registrar la venta.";
+ }finally{
+  $("cobrar").disabled=false;
+ }
+};
+
+function mostrarTicket(venta,items,suma,efectivo,vuelto){
+ const fecha=new Date(venta.created_at||Date.now()).toLocaleString("es-PY");
+
+ $("ticket").innerHTML=`
+  <h2>DESPENSA LOLY</h2>
+  <center>¡Gracias por su compra!</center>
+  <hr>
+  <p>Ticket N° ${esc(venta.numero_ticket??venta.id)}</p>
+  <p>${esc(fecha)}</p>
+  <hr>
+  ${items.map(p=>`
+   <div class="ticket-linea">
+    <span>${esc(p.nombre)} × ${p.cantidad}</span>
+    <b>${gs(p.precio*p.cantidad)} Gs.</b>
+   </div>
+  `).join("")}
+  <hr>
+  <div class="ticket-linea"><b>TOTAL</b><b>${gs(suma)} Gs.</b></div>
+  <div class="ticket-linea"><span>Efectivo</span><span>${gs(efectivo)} Gs.</span></div>
+  <div class="ticket-linea"><span>Vuelto</span><span>${gs(vuelto)} Gs.</span></div>
+  <hr>
+  <center>¡Vuelva pronto!</center>
+  <br>
+  <div class="no-print" style="display:flex;gap:10px">
+   <button onclick="window.print()" style="flex:1">🖨️ IMPRIMIR TICKET</button>
+   <button class="secondary" onclick="cerrarTicket()">CERRAR</button>
+  </div>
+ `;
+
+ $("ticket").style.display="block";
+ $("ticket").classList.remove("hidden");
+ $("ticket").scrollIntoView({behavior:"smooth"});
 }
-$("buscar").addEventListener("input",mostrar);
-cargar();
-setInterval(cargar,60000);
+
+window.cerrarTicket=()=>{
+ $("ticket").style.display="none";
+ $("ticket").classList.add("hidden");
+};
+
+cargarProductos();
+setInterval(cargarProductos,60000);
+
+recuperarSesion().catch(error=>{
+ console.error("Error recuperando sesión:",error);
+});
 </script>
 </body>
 </html>
