@@ -106,8 +106,17 @@ body.theme-light .producto{border-color:#dce5e8}
   letter-spacing:.4px;
 }
 .creditos-loly strong{
-  color:#e879b9;
-  font-weight:700;
+  font-weight:800;
+  background:linear-gradient(90deg,#00c6ff,#0072ff,#a855f7,#00e5ff,#00c6ff);
+  background-size:300% 100%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  animation:lucasRGB 4s linear infinite;
+}
+@keyframes lucasRGB{
+  from{background-position:0% 50%}
+  to{background-position:300% 50%}
 }
 </style>
 
