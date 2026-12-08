@@ -130,6 +130,7 @@ body.theme-light .producto{border-color:#dce5e8}
 <button data-tab="caja">CAJA</button>
 <button data-tab="historial">VENTAS</button>
 <button data-tab="categorias">CATEGORÍAS</button>
+<button data-tab="usuarios">USUARIOS</button>
 </div>
 
 <section id="inicio" class="seccion">
@@ -219,6 +220,21 @@ body.theme-light .producto{border-color:#dce5e8}
 <div id="listaCategorias"></div>
 </div>
 </section>
+
+<section id="usuarios" class="seccion hidden">
+<h2>Crear cuentas</h2>
+<div class="card">
+<p class="small">Desde aquí podés crear nuevas cuentas de administrador.</p>
+<form id="crearUsuarioForm">
+<label>Correo electrónico</label>
+<input id="nuevoEmail" type="email" required placeholder="correo@ejemplo.com">
+<label>Contraseña (mínimo 8 caracteres)</label>
+<input id="nuevaPassword" type="password" minlength="8" required autocomplete="new-password">
+<button id="crearUsuarioBtn" type="submit">CREAR CUENTA</button>
+</form>
+<p id="mensajeUsuario" class="small" aria-live="polite"></p>
+</div>
+</section>
 </main>
 </div>
 
@@ -298,6 +314,39 @@ async function iniciar(usuarioAutenticado=null){
 }
 
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+
+$("crearUsuarioForm").onsubmit=async e=>{
+ e.preventDefault();
+ const boton=$("crearUsuarioBtn");
+ const mensaje=$("mensajeUsuario");
+ boton.disabled=true;
+ mensaje.textContent="Creando cuenta...";
+ try{
+  const {data,error}=await db.functions.invoke("loly-crear-usuario",{
+   body:{
+    email:$("nuevoEmail").value.trim(),
+    password:$("nuevaPassword").value
+   }
+  });
+  if(error) throw error;
+  if(data?.error) throw new Error(data.error);
+  mensaje.textContent="✅ "+(data.message||"Cuenta creada correctamente.");
+  $("crearUsuarioForm").reset();
+ }catch(error){
+  console.error(error);
+  let detalle=error.message||"No se pudo crear la cuenta.";
+  try{
+   if(error.context){
+    const cuerpo=await error.context.json();
+    if(cuerpo.error) detalle=cuerpo.error;
+   }
+  }catch(_){}
+  mensaje.textContent="❌ "+detalle;
+ }finally{
+  boton.disabled=false;
+ }
+};
+
 
 document.querySelectorAll("[data-tab]").forEach(b=>{
  b.onclick=()=>{
