@@ -67,7 +67,7 @@ body.oscuro #ticket{background:white;color:#172b3a}
   </div>
   <div class="barra">
    <button class="secondary" id="tema">🌙 / ☀️</button>
-   <button id="abrirLogin">🔐 Iniciar sesión</button>
+   <button id="abrirLogin">🔐 Administración</button>
    <button id="salir" class="danger hidden">Salir</button>
   </div>
  </div>
@@ -155,12 +155,7 @@ $("tema").onclick=()=>{
 };
 aplicarTema();
 
-$("abrirLogin").onclick=()=>{
- $("login").classList.remove("hidden");
- $("catalogo").classList.add("hidden");
- $("caja").classList.add("hidden");
- $("ticket").classList.add("hidden");
-};
+$("abrirLogin").onclick=()=>{ location.href="admin.html"; };
 $("cerrarLogin").onclick=()=>{
  $("login").classList.add("hidden");
  $("catalogo").classList.remove("hidden");
